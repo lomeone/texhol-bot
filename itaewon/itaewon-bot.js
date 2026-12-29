@@ -76,6 +76,8 @@ const GAME_TYPE = {
   MONSTER: "몬스터",
   SIT_AND_GO: "싯앤고",
   WEEKLY_TOURNAMENT: "주간토너먼트",
+  BOUNTY: "바운티",
+  FREEZE_OUT: "프리즈아웃",
   X2_DAILY: "더블데일리",
 };
 
@@ -321,7 +323,7 @@ const gameReservation = (gameType) => {
     if (responseStatusCode === 200) {
       const data = JSON.parse(response.body());
 
-      return reserve(["명빈"], "19:00");
+      return reserve(["후센", "야옹이"], "19:00");
     }
 
     if (Math.floor(responseStatusCode / 100) === 4) {
@@ -350,13 +352,13 @@ const monsterGame = () => {
 
   const getGameInformation = (gameCount, reservation) =>
     "✪ 𝗠 𝗢 𝗡 𝗦 𝗧 𝗘 𝗥 𝗚 𝗔 𝗠 𝗘 ✪\n\n" +
-    "➜ MTT 토너먼트 (엔트리제한X)\n" +
+    "➜ MTT 토너먼트\n" +
     "➜ 300만칩 스타트 (150bb)\n" +
-    "➜ 리바인 2회 (400만칩)\n" +
-    "➜ 7엔트리당 시드 10만\n" +
+    "➜ 리바인 3회 (400만칩)\n" +
+    "➜ 4엔트리당 시드 6만\n" +
     "➜ 획득시드 2만당 승점 +1점 / 바인 +1점\n\n" +
     "-" + gameCount + "부-\n" +
-    "🅁 예약자 명단 (최소 5포이상)\n\n" +
+    "🅁 예약자 명단 (최소 4포이상)\n\n" +
     reservationListToString(reservation) + "\n" +
     "♠ 문의사항은 핑크왕관에게 1:1톡 부탁드립니다";
 
@@ -480,7 +482,7 @@ const weeklyTournamentGame = () => {
     "➜ 바인 20,000원, 리바인 3회 300만칩\n" +
     "➜ 시드바인 가능\n\n" +
     "  ★예약 Event ★\n" +
-    "3레벨 이전 사전 예약 참가자들께는\n" +
+    "3레벨 까지 사전 예약 참가자들께는\n" +
     "기존 250만칩+ 50만칩\n" +
     "(총 300만칩 제공)\n" +
     "▁ ▁ ▁ ▁ ▁ ▁ ▁ ▁ ▁\n" +
@@ -543,6 +545,132 @@ const weeklyTournamentGame = () => {
     endToday: weeklyTournamentReservation.endToday,
   };
 };
+
+const bountyGame = () => {
+
+  const bountyReservation = gameReservation(GAME_TYPE.BOUNTY);
+
+  const getGameInformation = (gameCount, reservation) =>
+    "MONSTER - BOUNTY\n\n" +
+    "⏱️월요일 19:00~21:00 Max\n\n" +
+    "➜ 300만칩 Start (150bb)\n" +
+    "➜ 4만바인 / 4만Fs\n" +
+    "➜ Lv.3까지 셀프예약시 얼리 40만\n" +
+    "➜ 4엔트리당 6만 시드 + 바운티\n" +
+    "➜ 리바인 3회 (400만칩)\n" +
+    "➜ 상대 탈락시키면 상대  바운티 50%\n\n" +
+    "🅁 예약자 명단 (최소 4포이상)\n" +
+    reservationListToString(reservation) + "\n" +
+    "♠ 문의사항은 핑크왕관에게 1:1톡 부탁드립니다";
+
+  const reservationListToString = (reservation) => {
+    let result = "";
+
+    for ([nickname, time] of reservation) {
+      result += "★ " + nickname + " " + time + "\n";
+    }
+
+    if (reservation.length >= 10) {
+      result += "★ \n★ \n";
+    } else {
+      const repeatCount = 10 - reservation.length;
+      for (let i = 0; i < repeatCount; i++) {
+        result += "★ \n";
+      }
+    }
+
+    return result;
+  }
+
+  return {
+    gameType: GAME_TYPE.BOUNTY,
+    getGameInformation: () => {
+      const { gameCount, reservation } =
+        bountyReservation.getReservationInfo();
+      return getGameInformation(gameCount, reservation);
+    },
+    reserve: (nicknames, time) => {
+      const { gameCount, reservation } = bountyReservation.reserve(
+        nicknames,
+        time
+      );
+      return getGameInformation(gameCount, reservation);
+    },
+    cancelReservation: (nicknames) => {
+      const { gameCount, reservation } =
+        bountyReservation.cancelReservation(nicknames);
+      return getGameInformation(gameCount, reservation);
+    },
+    closeReservation: bountyReservation.closeReservation,
+    openReservationNextGame: bountyReservation.openReservationNextGame,
+    endToday: () => {
+      bountyReservation.endToday();
+      bountyReservation.reserve(["후센"], "(19:00~21:00)");
+    },
+  };
+}
+
+const freezeOutGame = () => {
+  const freezeOutReservation = gameReservation(GAME_TYPE.FREEZE_OUT);
+
+  const getGameInformation = (gameCount, reservation) =>
+    "F R E E Z E - O U T \n\n" +
+    "⏱️수요일 19:00~21:00 Max\n\n" +
+    "➜ 700만칩 Start (350bb)\n" +
+    "➜ 4만바인 / 4만Fs\n" +
+    "➜ Lv.3까지 얼리칩 50만\n" +
+    "➜ 3엔트리당 시드 7만\n" +
+    "➜ 획득시드 2만당 승점 +1점 / 바인 +1점\n\n" +
+    "🅁 예약자 명단 (최소 4포이상)\n" +
+    reservationListToString(reservation) + "\n" +
+    "♠ 문의사항은 핑크왕관에게 1:1톡 부탁드립니다";
+
+  const reservationListToString = (reservation) => {
+    let result = "";
+
+    for ([nickname, time] of reservation) {
+      result += "★ " + nickname + " " + time + "\n";
+    }
+
+    if (reservation.length >= 10) {
+      result += "★ \n★ \n";
+    } else {
+      const repeatCount = 10 - reservation.length;
+      for (let i = 0; i < repeatCount; i++) {
+        result += "★ \n";
+      }
+    }
+
+    return result;
+  }
+
+  return {
+    gameType: GAME_TYPE.FREEZE_OUT,
+    getGameInformation: () => {
+      const { gameCount, reservation } =
+        freezeOutReservation.getReservationInfo();
+      return getGameInformation(gameCount, reservation);
+    },
+    reserve: (nicknames, time) => {
+      const { gameCount, reservation } = freezeOutReservation.reserve(
+        nicknames,
+        time
+      );
+      return getGameInformation(gameCount, reservation);
+    },
+    cancelReservation: (nicknames) => {
+      const { gameCount, reservation } =
+        freezeOutReservation.cancelReservation(nicknames);
+      return getGameInformation(gameCount, reservation);
+    },
+    closeReservation: freezeOutReservation.closeReservation,
+    openReservationNextGame: freezeOutReservation.openReservationNextGame,
+    endToday: () => {
+      freezeOutReservation.endToday();
+      freezeOutReservation.reserve(["후센"], "(19:00~21:00)");
+    },
+  };
+}
 
 const x2DailyGame = () => {
   const x2DailyReservation = gameReservation(GAME_TYPE.X2_DAILY);
@@ -608,6 +736,10 @@ const COMMANDS = {
   SIT_AND_GO_SHORT: "!싯",
   WEEKLY_TOURNAMENT: "!주간토너먼트",
   WEEKLY_TOURNAMENT_SHORT: "!주토",
+  BOUNTY: "!바운티",
+  BOUNTY_SHORT: "!바",
+  FREEZE_OUT: "!프리즈",
+  FREEZE_OUT_SHORT: "!프",
   X2_DAILY: "!x2",
   END_TODAY: "!이태원마감",
 };
@@ -680,7 +812,6 @@ const managementServiceApiCall = (path, method, requestBody) => {
 
 const isRoomMaster = (sender) => {
   return (
-    sender === "파이널나인 이태원점장 영기" ||
     sender === "박재형" ||
     sender === "A3" ||
     sender === "컴테"
@@ -772,7 +903,7 @@ const staffManagement = () => {
 
 const isConstStaff = (sender) => {
   return (
-    sender.includes("(이태원점장)") ||
+    sender.includes("(Boss)") ||
     sender.includes("(STAFF)")
   );
 };
@@ -836,6 +967,14 @@ function response(
             case COMMANDS.WEEKLY_TOURNAMENT_SHORT:
               game = weeklyTournamentGame();
               break;
+            case COMMANDS.BOUNTY:
+            case COMMANDS.BOUNTY_SHORT:
+              game = bountyGame();
+              break;
+            case COMMANDS.FREEZE_OUT:
+            case COMMANDS.FREEZE_OUT_SHORT:
+              game = freezeOutGame();
+              break;
             case COMMANDS.X2_DAILY:
               game = x2DailyGame();
               break;
@@ -880,8 +1019,15 @@ function response(
             monsterGame().endToday();
             sitAndGoGame().endToday();
             x2DailyGame().endToday();
-            if (new Date().getDay() === 1) {
+            const today = new Date();
+            if (today.getDay() === 1) {
               weeklyTournamentGame().endToday();
+            }
+            if (today.getDay() === 2) {
+              bountyGame().endToday();
+            }
+            if (today.getDay() === 4) {
+              freezeOutGame().endToday();
             }
           }
         }
