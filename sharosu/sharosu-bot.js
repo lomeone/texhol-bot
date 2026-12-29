@@ -71,9 +71,9 @@ const GAME_TYPE = {
   MONSTER: "몬스터",
   SIT_AND_GO: "싯앤고",
   WEEKLY_TOURNAMENT: "주간토너먼트",
-  X2_DAILY: "더블데일리",
   BOUNTY: "바운티",
   FREEZE_OUT: "프리즈아웃",
+  X2_DAILY: "더블데일리",
 };
 
 const reservationServiceApiCall = (path, method, requestBody) => {
@@ -350,14 +350,14 @@ const monsterGame = () => {
     "🎲Monster stack game\n\n" +
     "▪️" + gameCount + "부▪️\n\n" +
     "⬛️◼️◾️▪️▪️◾️◼️⬛️\n" +
-    "▪️7엔트리당 시드 10만\n" +
+    "▪️4엔트리당 시드 6만\n" +
     "◾️300만칩 시작 (150BB)\n" +
-    "▪️리바인 2회 (400만칩)\n" +
+    "▪️리바인 3회 (400만칩)\n" +
     "◾️획득시드 2만당 몬스터 승점 1점\n" +
     "▪️바인,리바인시 몬스터 승점 1점\n" +
     "⬛️◼️◾️▪️▪️◾️◼️⬛️\n\n" +
     (gameCount === 1 ? "‼️1부 한정 얼리칩 +40‼️\n\n" : "") +
-    "❕예약자 명단 (최소 5포 이상/12포 밸런싱 )\n" +
+    "❕예약자 명단 (최소 4포 이상)\n" +
     "📢빠르고 원활한 게임진행을 위해\n" +
     "예약시 방문예정 시간대를 함께 기재 부탁드립니다\n\n" +
     reservationListToString(reservation) + "\n" +
@@ -557,11 +557,11 @@ const bountyGame = () => {
     "⏱️월요일 19:00~21:00 Max\n\n" +
     "➜ 300만칩 Start (150bb)\n" +
     "➜ 4만바인 / 4만Fs\n" +
-    "➜ Lv.3까지 셀프예약시 얼리 40만\n" +
-    "➜ 7엔트리당 10만 시드 + 바운티\n" +
-    "➜ 리바인 2회 (400만칩)\n" +
+    "➜ Lv.3까지 예약시 얼리 40만\n" +
+    "➜ 4엔트리당 6만 시드 + 바운티\n" +
+    "➜ 리바인 3회 (400만칩)\n" +
     "➜ 상대 탈락시키면 상대  바운티 50%\n\n" +
-    "🅁 예약자 명단 (최소 5포이상)\n" +
+    "🅁 예약자 명단 (최소 4포이상)\n" +
     reservationListToString(reservation) + "\n" +
     "♠ 문의사항은 핑크왕관에게 1:1톡 부탁드립니다";
 
@@ -623,7 +623,7 @@ const freezeOutGame = () => {
     "➜ Lv.3까지 얼리칩 50만\n" +
     "➜ 3엔트리당 시드 7만\n" +
     "➜ 획득시드 2만당 승점 +1점 / 바인 +1점\n\n" +
-    "🅁 예약자 명단 (최소 5포이상)\n" +
+    "🅁 예약자 명단 (최소 4포이상)\n" +
     reservationListToString(reservation) + "\n" +
     "♠ 문의사항은 핑크왕관에게 1:1톡 부탁드립니다";
 
@@ -738,11 +738,11 @@ const COMMANDS = {
   SIT_AND_GO_SHORT: "!싯",
   WEEKLY_TOURNAMENT: "!주간토너먼트",
   WEEKLY_TOURNAMENT_SHORT: "!주토",
-  X2_DAILY: "!x2",
   BOUNTY: "!바운티",
   BOUNTY_SHORT: "!바",
   FREEZE_OUT: "!프리즈",
   FREEZE_OUT_SHORT: "!프",
+  X2_DAILY: "!x2",
   END_TODAY: "!샤로수마감",
 };
 
@@ -830,9 +830,6 @@ function response(
             case COMMANDS.WEEKLY_TOURNAMENT_SHORT:
               game = weeklyTournamentGame();
               break;
-            case COMMANDS.X2_DAILY:
-              game = x2DailyGame();
-              break;
             case COMMANDS.BOUNTY:
             case COMMANDS.BOUNTY_SHORT:
               game = bountyGame();
@@ -840,6 +837,9 @@ function response(
             case COMMANDS.FREEZE_OUT:
             case COMMANDS.FREEZE_OUT_SHORT:
               game = freezeOutGame();
+              break;
+            case COMMANDS.X2_DAILY:
+              game = x2DailyGame();
               break;
             default:
               break;
@@ -882,13 +882,14 @@ function response(
             monsterGame().endToday();
             sitAndGoGame().endToday();
             x2DailyGame().endToday();
-            if (new Date().getDay() === 1) {
+            const today = new Date();
+            if (today.getDay() === 1) {
               weeklyTournamentGame().endToday();
             }
-            if (new Date().getDay() === 2) {
+            if (today.getDay() === 2) {
               bountyGame().endToday();
             }
-            if (new Date().getDate() === 4) {
+            if (today.getDay() === 4) {
               freezeOutGame().endToday();
             }
           }
